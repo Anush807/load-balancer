@@ -1,10 +1,11 @@
 package com.example.lb;
 
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class RoundRobinBalancer {
-    private final List<BackendServer> backendServers;
+    private final CopyOnWriteArrayList<BackendServer> backendServers;
     private final ReentrantLock lock = new ReentrantLock();
     private int currentIndex = 0;
 
@@ -12,7 +13,8 @@ public class RoundRobinBalancer {
         if(backendServers == null || backendServers.isEmpty()) {
             throw new IllegalArgumentException("Backend servers list cannot be null or empty");
         }
-        this.backendServers = List.copyOf(backendServers);
+        this.backendServers = new CopyOnWriteArrayList<>(backendServers);
+        
     }
 
     public BackendServer getNextServer() {
@@ -33,5 +35,19 @@ public class RoundRobinBalancer {
         }finally {
             lock.unlock();
         }
+    }
+
+    public boolean addServer(BackendServer server) {
+        if(server == null) {
+            throw new IllegalArgumentException("Server cannot be null");
+        }
+        return backendServers.addIfAbsent(server);
+    }
+
+    public boolean removeServer(BackendServer server) {
+        if(server == null) {
+            throw new IllegalArgumentException("Server cannot be null");
+        }
+        return backendServers.remove(server);
     }
 }

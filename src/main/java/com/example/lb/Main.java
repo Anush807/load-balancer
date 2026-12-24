@@ -12,10 +12,13 @@ import java.util.Map;
 public class Main {
     // create once, shared by every client thread/connection
     private static final BackendServer server1 = new BackendServer("localhost", 8081);
-    private static final BackendServer server2 = new BackendServer("localhost", 8082);
+    private static final BackendServer server2 = new BackendServer("localhost", 8083);
     private static final RoundRobinBalancer balancer = new RoundRobinBalancer(List.of(server1, server2));
 
     public static void main(String[] args) {
+
+        boolean add = balancer.addServer(new BackendServer("localhost", 8082));
+        System.out.println(add);
 
         try (ServerSocket server = new ServerSocket(8000)) {
 
